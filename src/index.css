@@ -85,7 +85,7 @@ body {
   color: #fff;
   background-clip: text;
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent; /* Quan trọng: Làm trong suốt chữ */
+  -webkit-text-fill-color: transparent; /* Làm trong suốt chữ */
   
   animation: rainbow-move 3s linear infinite;
 }
@@ -171,7 +171,6 @@ body {
   
   /* ĐƯỜNG DẪN ẢNH NỀN */
   background-image: url('./assets/background.jpg'); 
-  
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

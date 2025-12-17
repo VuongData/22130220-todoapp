@@ -1,4 +1,3 @@
-// src/App.jsx
 import { useEffect, useState } from "react";
 import { TodoList } from "./components/TodoList";
 import Login from "./components/Login"; // Import component Login mới
@@ -53,7 +52,6 @@ function App() {
         </div>
       ) : (
         // --- TRƯỜNG HỢP 2: CHƯA ĐĂNG NHẬP (Giao diện Login Aurora full màn hình) ---
-        // Component này tự nó đã bao gồm wrapper full màn hình rồi, không bọc gì thêm bên ngoài
         <Login />
       )}
     </>

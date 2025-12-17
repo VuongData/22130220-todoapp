@@ -7,10 +7,23 @@ export const TodoInput = (props) => {
     addTasks, inputRef 
   } = props;
 
+  const handleDateChange = (e) => {
+    const val = e.target.value;
+    // Nếu rỗng (khi xóa) thì cho phép
+    if (!val) {
+      setNewDeadline("");
+      return;
+    }
+    const year = val.split('-')[0];
+    if (year.length > 4) return;
+
+    setNewDeadline(val);
+  };
+
   return (
     <div style={{display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '10px'}}>
       
-      {/* Ô nhập tên công việc (To và rõ ràng) */}
+      {/* Ô nhập tên công việc */}
       <input 
         className="modern-input"
         type="text" 
@@ -29,8 +42,9 @@ export const TodoInput = (props) => {
              <input 
                type="datetime-local" 
                value={newDeadline}
-               onChange={(e) => setNewDeadline(e.target.value)}
+               onChange={handleDateChange} 
                className="modern-input modern-date"
+               max="9999-12-31T23:59"      // HTML Constraint: Giới hạn năm 9999
              />
           </div>
           

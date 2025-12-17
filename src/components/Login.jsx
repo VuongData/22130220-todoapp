@@ -1,4 +1,3 @@
-// src/components/Login.jsx
 import { useState } from "react";
 import { 
   signInWithPopup, 
@@ -15,7 +14,7 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // 1. Xử lý Google Login (Giữ nguyên)
+  // 1. Xử lý Google Login 
   const handleGoogleLogin = async () => {
     try {
       await signInWithPopup(auth, googleProvider);
@@ -25,7 +24,7 @@ const Login = () => {
     }
   };
 
-  // 2. Xử lý Email/Password (Mới)
+  // 2. Xử lý Email/Password 
   const handleEmailAuth = async (e) => {
     e.preventDefault(); // Chặn reload trang
     setLoading(true);
@@ -42,7 +41,7 @@ const Login = () => {
       }
     } catch (error) {
       console.error(error);
-      // Xử lý thông báo lỗi thân thiện hơn
+      // Xử lý thông báo lỗi 
       let msg = error.message;
       if (msg.includes("auth/email-already-in-use")) msg = "Email này đã được đăng ký rồi!";
       if (msg.includes("auth/wrong-password")) msg = "Sai mật khẩu!";
@@ -58,7 +57,7 @@ const Login = () => {
   return (
     <div className="login-page-wrapper">
       
-      {/* --- PHẦN NỀN AURORA (ANIMATION) --- */}
+      {/* --- PHẦN NỀN AURORA  --- */}
       <div className="aurora-blob blob-1"></div>
       <div className="aurora-blob blob-2"></div>
       <div className="aurora-blob blob-3"></div>

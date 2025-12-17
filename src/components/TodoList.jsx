@@ -18,18 +18,24 @@ export const TodoList = ({ user }) => {
   const [tasks, setTasks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   
+  // State cho Create
   const [newTask, setNewTask] = useState("");
   const [newDeadline, setNewDeadline] = useState(""); 
+  
+  // State cho Search/Filter
   const [searchText, setSearchText] = useState("");
   const [filterStatus, setFilterStatus] = useState("all"); 
   const [sortBy, setSortBy] = useState("default");
+
+  // State cho Edit (Update)
   const [editTaskId, setEditTaskId] = useState(null); 
   const [editTaskValue, setEditTaskValue] = useState("");
+  const [editDeadlineValue, setEditDeadlineValue] = useState(""); // [NEW] State lưu deadline đang sửa
 
   const inputRef = useRef(null);
   const editInputRef = useRef(null);
 
-  // --- LOGIC FIREBASE ---
+  // --- LOGIC FIREBASE (READ) ---
   useEffect(() => {
     if (!user) return;
     setIsLoading(true);
@@ -43,7 +49,7 @@ export const TodoList = ({ user }) => {
     return () => unsubscribe();
   }, [user]);
 
-  // --- CRUD HANDLERS (Giữ nguyên) ---
+  // --- CRUD: CREATE ---
   const addTasks = async () => {
     if (newTask.trim() === "" || newDeadline === "") {
       toast.warning("Vui lòng nhập tên và deadline!");
@@ -62,10 +68,11 @@ export const TodoList = ({ user }) => {
       setNewDeadline("");
       toast.success("Đã thêm công việc!");
     } catch (error) {
-      toast.error("Lỗi thêm task");
+      toast.error("Lỗi thêm task: " + error.message);
     }
   }
 
+  // --- CRUD: UPDATE STATUS ---
   const toggleTaskStatus = async (id, isChecked) => {
     const newStatus = isChecked ? "done" : "pending";
     await updateDoc(doc(db, "todos", id), {
@@ -74,14 +81,30 @@ export const TodoList = ({ user }) => {
     });
   }
 
+  // --- CRUD: UPDATE CONTENT (TEXT & DEADLINE) ---
   const saveEditTask = async () => {
-    if (!editTaskValue.trim()) return;
-    await updateDoc(doc(db, "todos", editTaskId), { text: editTaskValue });
-    setEditTaskId(null);
-    setEditTaskValue("");
-    toast.success("Cập nhật thành công");
+    if (!editTaskValue.trim() || !editDeadlineValue) {
+      toast.warning("Thông tin không được để trống");
+      return;
+    }
+    try {
+      // Cập nhật cả text và deadline lên Firestore
+      await updateDoc(doc(db, "todos", editTaskId), { 
+        text: editTaskValue,
+        deadline: editDeadlineValue 
+      });
+      
+      // Reset state sau khi lưu
+      setEditTaskId(null);
+      setEditTaskValue("");
+      setEditDeadlineValue("");
+      toast.success("Cập nhật thành công");
+    } catch (error) {
+      toast.error("Lỗi cập nhật: " + error.message);
+    }
   }
 
+  // --- CRUD: DELETE ---
   const deleteTask = async (id) => {
     if(window.confirm("Bạn chắc chắn muốn xóa?")) {
        await deleteDoc(doc(db, "todos", id));
@@ -89,25 +112,21 @@ export const TodoList = ({ user }) => {
     }
   }
 
-  // --- [UPDATE] LOGIC SEARCH & FILTER MỚI ---
+  // --- LOGIC SEARCH & FILTER ---
   const processedTasks = useMemo(() => {
     let result = [...tasks];
-    const now = new Date(); // Lấy thời gian hiện tại
+    const now = new Date(); 
 
-    // 1. Tìm kiếm
     if (searchText) {
       result = result.filter(t => t.text.toLowerCase().includes(searchText.toLowerCase()));
     }
 
-    // 2. Lọc trạng thái (Thêm logic 'late')
     if (filterStatus === "late") {
-      // Logic: Chưa xong (pending) VÀ Deadline nhỏ hơn hiện tại
       result = result.filter(t => t.status !== 'done' && new Date(t.deadline) < now);
     } else if (filterStatus !== "all") {
       result = result.filter(t => t.status === filterStatus);
     }
 
-    // 3. Sắp xếp
     if (sortBy === "deadline_asc") result.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
     else if (sortBy === "deadline_desc") result.sort((a, b) => new Date(b.deadline) - new Date(a.deadline));
     else result.sort((a, b) => (a.status === 'done') - (b.status === 'done'));
@@ -115,9 +134,11 @@ export const TodoList = ({ user }) => {
     return result;
   }, [tasks, searchText, filterStatus, sortBy]);
 
+  // --- PREPARE EDIT DATA ---
   function handleEditTask(task) {
     setEditTaskId(task.id);
     setEditTaskValue(task.text);
+    setEditDeadlineValue(task.deadline); // [NEW] Nạp deadline cũ vào state để sửa
     setTimeout(() => editInputRef.current?.focus(), 0);
   }
 
@@ -139,7 +160,6 @@ export const TodoList = ({ user }) => {
             value={searchText} onChange={(e) => setSearchText(e.target.value)}
           />
           
-          {/* [UPDATE] Thêm option Quá hạn vào Select */}
           <select className="modern-select" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
             <option value="all">Tất cả trạng thái</option>
             <option value="pending">⏳ Đang làm</option>
@@ -155,7 +175,6 @@ export const TodoList = ({ user }) => {
         </div>
       </header>
 
-      {/* Logic hiển thị loading/danh sách */}
       {isLoading ? (
         <div className="loading-container">
           <div className="spinner"></div>
@@ -177,11 +196,18 @@ export const TodoList = ({ user }) => {
         </section>
       )}
 
+      {/* EDIT MODAL */}
       {editTaskId !== null && (
         <TodoEdit
           setEditTask={setEditTaskId}
+          
           editTaskValue={editTaskValue}
           setEditTaskValue={setEditTaskValue}
+          
+          // [NEW] Truyền props deadline
+          editDeadlineValue={editDeadlineValue}
+          setEditDeadlineValue={setEditDeadlineValue}
+          
           saveEditTask={saveEditTask}
           editInputRef={editInputRef}
           handleEditKeyDown={(e) => e.key === 'Enter' && saveEditTask()}

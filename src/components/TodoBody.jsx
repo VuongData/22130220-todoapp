@@ -8,7 +8,7 @@ export default function TodoBody({ tasks, toggleTaskStatus, handleEditTask, dele
     return new Date(dateString).toLocaleString('vi-VN');
   };
 
-  // [UPDATE] Hàm kiểm tra trễ deadline
+  // Hàm kiểm tra trễ deadline
   // Trễ = Chưa xong (status != done) VÀ Deadline < Thời gian hiện tại
   const isOverdue = (task) => {
     if (task.status === 'done') return false; 
@@ -32,7 +32,7 @@ export default function TodoBody({ tasks, toggleTaskStatus, handleEditTask, dele
             />
             
             <div className='task-details'>
-              {/* [UPDATE] Tô màu đỏ nếu trễ */}
+              {/* Tô màu đỏ nếu trễ */}
               <div className='taskName' style={{
                  textDecoration: task.status === 'done' ? 'line-through' : 'none',
                  color: task.status === 'done' ? '#888' : (late ? '#d32f2f' : '#333'),
@@ -42,7 +42,7 @@ export default function TodoBody({ tasks, toggleTaskStatus, handleEditTask, dele
               </div>
               
               <div className='task-meta'>
-                 {/* [UPDATE] Đổi class CSS và Text dựa trên trạng thái trễ */}
+                 {/* Đổi class CSS và Text dựa trên trạng thái trễ */}
                  <span className={`meta-tag ${late ? 'late' : 'deadline'}`}>
                     {late ? '🔥 Quá hạn: ' : '📅 Deadline: '} 
                     {formatDate(task.deadline)}
